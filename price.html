@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fa">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>محاسبه‌گر قیمت — سفارش از دبی</title>
+  <style>
+    :root{
+      --bg:#ffffff; --card:#fff; --accent:#6B46FF; --muted:#6B7280; --text:#111827;
+      --success:#10B981;
+      font-family: "Vazirmatn", "IRANSans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    html,body{height:100%;margin:0;background:var(--bg);color:var(--text);direction:rtl}
+    .container{max-width:920px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px}
+    header h1{margin:0;font-size:20px}
+    .card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 6px 20px rgba(16,24,40,0.05);margin-bottom:16px}
+    label{display:block;margin-bottom:6px;color:var(--muted);font-size:13px}
+    input[type="number"], select{width:100%;padding:10px;border-radius:8px;border:1px solid #E5E7EB;font-size:15px;box-sizing:border-box}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .btn{display:inline-block;background:var(--accent);color:white;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:700;border:none;cursor:pointer}
+    .secondary{background:#F3F4F6;color:var(--text);font-weight:600}
+    .result{font-size:20px;font-weight:800;margin-top:8px;color:#111827}
+    .muted{color:var(--muted);font-size:13px}
+    ul.hist{list-style:none;padding:0;margin:8px 0}
+    ul.hist li{padding:8px;border-radius:8px;background:#FAFAFB;margin-bottom:8px;font-size:14px;display:flex;justify-content:space-between;gap:12px}
+    .small{font-size:13px;color:var(--muted)}
+    footer{margin-top:16px;font-size:13px;color:var(--muted)}
+    @media (max-width:640px){ .row{grid-template-columns:1fr} header{flex-direction:column;align-items:flex-start} }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>محاسبه قیمت</h1>
+        <div class="small">ارسال <strong>رایگان</strong> به کل ایران</div>
+      </div>
+      <div style="text-align:left">
+        <a href="https://instagram.com/yourpage" target="_blank" class="btn">دایرکت برای سفارش</a>
+      </div>
+    </header>
+
+    <section class="card" id="calculator">
+      <label for="priceInAED">قیمت را به درهم وارد کنید (AED یا SR)</label>
+      <input id="priceInAED" type="number" min="0" placeholder="مثال: 120" />
+
+      <div style="height:12px"></div>
+      <label for="category">دسته‌بندی محصول را انتخاب کنید</label>
+      <select id="category">
+        <option value="default">انتخاب کنید</option>
+        <option value="clothes">پوشاک</option>
+        <option value="shoes">انواع کفش و کتانی</option>
+        <option value="hat">کلاه</option>
+        <option value="wig">کلاه گیس</option>
+        <option value="bag">کیف</option>
+        <option value="cosmetics">لوازم آرایشی</option>
+        <option value="accessory">اکسسوری</option>
+      </select>
+
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn" id="calcBtn">محاسبه قیمت</button>
+        <button class="btn secondary" id="clearHistory">پاک کردن تاریخچه</button>
+      </div>
+
+      <div style="margin-top:14px">
+        <div class="small">قیمت نهایی:</div>
+        <div class="result" id="finalPrice">—</div>
+        <div class="muted" id="calcNote"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 style="margin-top:0;margin-bottom:10px">تاریخچه قیمت‌ها</h3>
+      <ul class="hist" id="historyList">
+        <!-- history items -->
+      </ul>
+      <div class="small"><a href="#" id="backHome">بازگشت به صفحه اصلی</a></div>
+    </section>
+
+    <section class="card">
+      <h3 style="margin-top:0">آموزش خرید</h3>
+      <p class="small">برای سفارش: لینک پست یا <strong>کد محصول</strong> (روی عکس اول هر پست) را در دایرکت ارسال کنید. پس از دریافت کد/لینک، ما هزینهٔ نهایی را اعلام می‌کنیم و در صورت تایید، پرداخت را انجام دهید. سفارش از دبی ارسال می‌شود.</p>
+      <p class="small">برای راهنمایی تصویری: <a href="https://www.instagram.com" target="_blank">آموزش خرید در اینستاگرام</a></p>
+    </section>
+
+    <section class="card">
+      <h3 style="margin-top:0">سوالات متداول</h3>
+      <p><strong>سفارشم کی به دستم می‌رسه؟</strong><br>تحویل سفارشات بین <strong>2 الی 4 هفته</strong> طول می‌کشد.</p>
+      <p><strong>هزینه ارسال یا باربری داره؟</strong><br>خیر! ارسال کاملاً رایگان است.</p>
+    </section>
+
+    <footer>
+      © 2025 — تمامی حقوق برای این صفحه محفوظ است.
+    </footer>
+  </div>
+
+  <script>
+    // تنظیمات قابل تغییر
+    const exchangeRate = 1200; // تومان به ازای 1 درهم — این مقدار را مطابق نرخ روز تغییر بده
+    const categoryMultipliers = {
+      "default": 1.0,
+      "clothes": 1.1,
+      "shoes": 1.18,
+      "hat": 1.05,
+      "wig": 1.25,
+      "bag": 1.2,
+      "cosmetics": 1.08,
+      "accessory": 1.06
+    };
+    const fixedFees = 0; // هر هزینه ثابت اضافی (تومان)
+    const localMarkupPercent = 0.05; // درصد تعرفه/سود محلی به صورت 0.05 == 5%
+
+    // المان‌ها
+    const priceInput = document.getElementById('priceInAED');
+    const categoryEl = document.getElementById('category');
+    const calcBtn = document.getElementById('calcBtn');
+    const finalPriceEl = document.getElementById('finalPrice');
+    const calcNote = document.getElementById('calcNote');
+    const historyList = document.getElementById('historyList');
+    const clearHistoryBtn = document.getElementById('clearHistory');
+
+    // لود تاریخچه از localStorage
+    function loadHistory(){
+      const raw = localStorage.getItem('priceHistory_v1');
+      if(!raw) return;
+      try{
+        const arr = JSON.parse(raw);
+        historyList.innerHTML = '';
+        arr.slice().reverse().forEach(item => {
+          const li = document.createElement('li');
+          li.innerHTML = `<span>${item.label}</span><strong>${item.priceText}</strong>`;
+          historyList.appendChild(li);
+        });
+      }catch(e){
+        console.error(e);
+      }
+    }
+
+    function saveHistory(entry){
+      const raw = localStorage.getItem('priceHistory_v1');
+      const arr = raw ? JSON.parse(raw) : [];
+      arr.push(entry);
+      localStorage.setItem('priceHistory_v1', JSON.stringify(arr.slice(-30))); // حداکثر 30 مورد
+      loadHistory();
+    }
+
+    function formatNumber(n){
+      return n.toLocaleString('fa-IR');
+    }
+
+    function calculate(){
+      const aed = parseFloat(priceInput.value);
+      if(isNaN(aed) || aed <= 0){
+        alert('لطفاً یک قیمت معتبر به درهم وارد کنید.');
+        return;
+      }
+      const cat = categoryEl.value || 'default';
+      const multiplier = categoryMultipliers[cat] || categoryMultipliers['default'];
+      // محاسبه پایه
+      let baseToman = aed * exchangeRate;
+      // اعمال ضریب دسته‌بندی
+      let afterCategory = baseToman * multiplier;
+      // اعمال هزینه ثابت و مارکاپ محلی
+      let afterFees = afterCategory + fixedFees;
+      let afterMarkup = afterFees * (1 + localMarkupPercent);
+      // گرد کردن نهایی
+      const final = Math.round(afterMarkup / 1000) * 1000;
+      finalPriceEl.innerText = formatNumber(final) + ' تومان';
+      calcNote.innerText = `محاسبه‌شده از ${formatNumber(aed)} درهم × نرخ ${formatNumber(exchangeRate)} تومان × ضریب دسته (${multiplier})`;
+      // ذخیره تاریخچه
+      const label = `${aed} AED — ${cat}`;
+      saveHistory({ label, priceText: formatNumber(final) + ' تومان', timestamp: Date.now() });
+    }
+
+    calcBtn.addEventListener('click', calculate);
+    clearHistoryBtn.addEventListener('click', () => {
+      if(!confirm('تاریخچه پاک شود؟')) return;
+      localStorage.removeItem('priceHistory_v1');
+      loadHistory();
+    });
+
+    document.getElementById('backHome').addEventListener('click', (e)=>{
+      e.preventDefault();
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+
+    // لود اولیه
+    loadHistory();
+  </script>
+</body>
+</html>
